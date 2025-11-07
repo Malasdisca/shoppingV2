@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 @RestController
@@ -46,7 +47,7 @@ public class OrderController {
 
                 if (user == null) {
                     tx.rollback();
-                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("you're not authorized");
                 }
 
                 if (req.order == null || req.order.isEmpty()) {
@@ -75,7 +76,7 @@ public class OrderController {
                     s.save(o);
                 }
                 tx.commit();
-                return ResponseEntity.status(HttpStatus.CREATED).build();
+                return ResponseEntity.status(HttpStatus.CREATED).body("Order created");
             } catch (Exception e) {
                 if (tx.isActive()) tx.rollback();
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -86,14 +87,14 @@ public class OrderController {
 
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
     @GetMapping("/all")
-    public ResponseEntity<List<Order>> getAllOrders(@RequestParam(defaultValue = "0") int page) {
+    public ResponseEntity<List<?>> getAllOrders(@RequestParam(defaultValue = "0") int page) {
         try (Session s = sessionFactory.openSession()) {
             Query<Order> q = s.createQuery("from Order o order by o.orderTime desc", Order.class);
             q.setFirstResult(page * 5);
             q.setMaxResults(5);
             return ResponseEntity.ok(q.list());
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.singletonList("500 sessionFactory failed to create session"));
         }
     }
 

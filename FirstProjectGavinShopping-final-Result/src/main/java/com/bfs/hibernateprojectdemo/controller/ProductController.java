@@ -85,7 +85,7 @@ public class ProductController {
                 return ResponseEntity.notFound().build();
             }
 
-            // Concurrency control: If-Match against version ETag
+            // Concurrency control: If-Match against version ETag ;; Entity Tag;
             if (ifMatch != null && !ifMatch.isEmpty()) {
                 String currentEtag = String.format("W/\"product-%d-v%d\"", p.getProductId(),
                         p.getVersion() == null ? 0 : p.getVersion());
